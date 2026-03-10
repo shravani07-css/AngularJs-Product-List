@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="laptopApp">
+<head>
+<meta charset="UTF-8">
+<title>AngularJS Laptop Catalog</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+<style>
+:root{--primary:#0066ff;--accent:#ff7a18;--muted:#6b7280;--light:#f3f7ff}
+*{box-sizing:border-box}
+
+@keyframes gradientShift {
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+@keyframes fadeInDown {
+  from{opacity:0;transform:translateY(-20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes fadeInUp {
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes scaleIn {
+  from{opacity:0;transform:scale(0.95)}
+  to{opacity:1;transform:scale(1)}
+}
+
+@keyframes float {
+  0%,100%{transform:translateY(0px)}
+  50%{transform:translateY(-8px)}
+}
+
+@keyframes slideInCard {
+  from{opacity:0;transform:translateY(30px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes pulse {
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.02)}
+}
+
+body{font-family:'Poppins',Arial,sans-serif;background:linear-gradient(-45deg,#0066ff,#00d4ff,#ff7a18,#667eea);background-size:400% 400%;animation:gradientShift 15s ease infinite;margin:0;padding:32px 20px;color:#071828;min-height:100vh;position:relative;overflow-x:hidden}
+
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(circle at 20% 50%,rgba(0,102,255,0.1) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(255,122,24,0.1) 0%,transparent 50%);pointer-events:none;z-index:0}
+
+.container{max-width:1200px;margin:0 auto;position:relative;z-index:1}
+
+h2{text-align:center;margin:0 0 8px 0;color:#fff;font-size:42px;font-weight:700;letter-spacing:-1px;animation:fadeInDown 0.6s ease;text-shadow:0 2px 10px rgba(0,102,255,0.3)}
+
+.subtitle{text-align:center;color:rgba(255,255,255,0.9);margin-bottom:28px;font-size:16px;animation:fadeInDown 0.8s ease 0.1s backwards}
+
+.controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:28px;align-items:center;animation:fadeInUp 0.8s ease 0.2s backwards}
+
+input,select{padding:11px 14px;border-radius:10px;border:1.5px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.95);font-family:'Poppins',Arial;font-size:14px;transition:all 0.3s ease;backdrop-filter:blur(10px)}
+
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,102,255,0.2),inset 0 0 0 1px rgba(0,102,255,0.1);transform:translateY(-2px)}
+
+input{min-width:280px}
+
+button{padding:11px 20px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--primary),#0052cc);color:#fff;cursor:pointer;font-weight:600;font-family:'Poppins',Arial;transition:all 0.3s ease;position:relative;overflow:hidden}
+
+button::before{content:'';position:absolute;top:50%;left:50%;width:0;height:0;background:rgba(255,255,255,0.3);border-radius:50%;transform:translate(-50%,-50%);transition:width 0.6s,height 0.6s}
+
+button:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(0,102,255,0.35)}
+
+button:active::before{width:300px;height:300px}
+
+.product-grid{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;animation:fadeInUp 0.8s ease 0.3s backwards}
+
+.product-card{background:rgba(255,255,255,0.95);width:250px;border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,0.3);box-shadow:0 8px 20px rgba(12,38,90,0.1);cursor:pointer;transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);overflow:hidden;backdrop-filter:blur(10px);animation:slideInCard 0.6s ease;animation-fill-mode:both;position:relative;text-align:center}
+
+.product-card:nth-child(1){animation-delay:0.1s}
+.product-card:nth-child(2){animation-delay:0.15s}
+.product-card:nth-child(3){animation-delay:0.2s}
+.product-card:nth-child(4){animation-delay:0.25s}
+.product-card:nth-child(5){animation-delay:0.3s}
+.product-card:nth-child(6){animation-delay:0.35s}
+.product-card:nth-child(7){animation-delay:0.4s}
+.product-card:nth-child(8){animation-delay:0.45s}
+
+.product-card::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);transition:left 0.5s}
+
+.product-card:hover::before{left:100%}
+
+.product-card:hover{transform:translateY(-12px);box-shadow:0 20px 40px rgba(0,102,255,0.25),0 0 20px rgba(255,122,24,0.1);border-color:rgba(0,102,255,0.3)}
+
+.card-img-wrapper{position:relative;height:160px;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#f3f7ff,#ffffff);display:flex;align-items:center;justify-content:center;margin-bottom:12px;transition:all 0.4s ease}
+
+.product-card:hover .card-img-wrapper{box-shadow:0 8px 16px rgba(0,102,255,0.15)}
+
+.product-card img{max-width:100%;max-height:100%;object-fit:contain;transition:transform 0.4s ease}
+
+.product-card:hover img{transform:scale(1.08)}
+
+.badge{position:absolute;top:10px;right:10px;background:linear-gradient(135deg,var(--primary),#0052cc);color:#fff;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;box-shadow:0 4px 12px rgba(0,102,255,0.3);animation:scaleIn 0.5s ease 0.3s backwards}
+
+.product-card h4{font-size:16px;margin:8px 0 4px 0;color:#071828;font-weight:600;transition:color 0.3s ease}
+
+.product-card:hover h4{color:var(--primary)}
+
+.product-card .price{font-size:16px;font-weight:700;color:var(--primary);margin:6px 0;transition:all 0.3s ease}
+
+.product-card:hover .price{transform:scale(1.05);text-shadow:0 0 10px rgba(0,102,255,0.3)}
+
+.product-card .stock{font-size:13px;color:var(--muted);transition:color 0.3s ease}
+
+.product-card:hover .stock{color:#071828}
+
+.detail-panel{margin-top:36px;display:flex;gap:28px;background:rgba(255,255,255,0.98);padding:28px;border-radius:16px;border:1px solid rgba(255,255,255,0.3);box-shadow:0 12px 32px rgba(12,38,90,0.12);flex-wrap:wrap;animation:scaleIn 0.6s ease;backdrop-filter:blur(10px)}
+
+.detail-panel img{width:380px;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.1);transition:all 0.4s ease;animation:float 3s ease-in-out infinite}
+
+.detail-panel img:hover{transform:scale(1.05);box-shadow:0 12px 30px rgba(0,102,255,0.2)}
+
+.detail-info{max-width:700px;animation:fadeInUp 0.8s ease 0.2s backwards}
+
+.detail-info h3{margin:0 0 16px 0;font-size:24px;color:#071828;font-weight:700;transition:color 0.3s ease}
+
+.detail-info h3:hover{color:var(--primary)}
+
+.detail-info p{margin:10px 0;font-size:15px;line-height:1.6;color:#374151;transition:all 0.3s ease}
+
+.detail-info p:hover{transform:translateX(4px);color:#071828}
+
+.detail-info strong{color:#071828;font-weight:700}
+
+.stars{color:var(--accent);font-size:20px;margin:12px 0;animation:pulse 2s ease-in-out infinite}
+
+.review{background:linear-gradient(135deg,var(--light),rgba(0,102,255,0.05));border-left:4px solid var(--primary);padding:12px;margin:8px 0;border-radius:6px;font-size:14px;color:#374151;transition:all 0.3s ease;animation:fadeInUp 0.6s ease;animation-fill-mode:backwards}
+
+.review:hover{transform:translateX(8px);box-shadow:0 4px 12px rgba(0,102,255,0.15)}
+
+.review-label{font-weight:600;color:#071828;margin-top:16px;margin-bottom:10px;font-size:15px;animation:fadeInUp 0.6s ease}
+
+button.buy-btn{background:linear-gradient(135deg,var(--accent),#ff6a00);color:#fff;padding:12px 28px;border:none;border-radius:10px;cursor:pointer;margin-top:14px;font-weight:600;font-size:15px;transition:all 0.3s ease;position:relative;overflow:hidden;box-shadow:0 4px 15px rgba(255,122,24,0.3)}
+
+button.buy-btn::after{content:'';position:absolute;top:50%;left:50%;width:0;height:0;background:rgba(255,255,255,0.4);border-radius:50%;transform:translate(-50%,-50%);transition:width 0.6s,height 0.6s}
+
+button.buy-btn:hover{transform:translateY(-4px);box-shadow:0 8px 25px rgba(255,122,24,0.4)}
+
+button.buy-btn:active::after{width:300px;height:300px}
+
+button.buy-btn:disabled{background:#ccc;cursor:not-allowed;transform:none;opacity:0.6;box-shadow:none}
+
+@media(max-width:900px){
+  .product-card{width:calc(50% - 9px)}
+  .detail-panel{gap:18px;padding:18px;flex-direction:column;align-items:center}
+  .detail-panel img{width:100%;max-width:380px;animation:none}
+}
+
+@media(max-width:640px){
+  body{padding:20px}
+  h2{font-size:28px}
+  .product-card{width:100%;max-width:280px}
+  .controls{flex-direction:column}
+  input{min-width:100%}
+  .detail-panel{padding:16px;gap:12px}
+}
+</style>
+
+<script>
+var app = angular.module("laptopApp", []);
+
+app.controller("LaptopController", function($scope) {
+
+    $scope.sortField = "name";
+    $scope.reverseOrder = false;
+    $scope.selectedLaptop = null;
+
+    $scope.laptops = [
+        { id:"dell-xps-15", name:"Dell XPS 15", price:249990, category:"Premium", stock:"Available",
+          image:"https://www.asifcomputers.com/wp-content/uploads/2022/08/DELL-XPS-15-9510-02-min-600x600.jpg",
+          specs:"Intel Core i7, 16GB RAM, 512GB SSD, NVIDIA GTX 3050 Ti, 15.6\" 3.5K OLED",
+          rating:4.5,
+          reviews:["Amazing display and performance!","Perfect for designers.","Premium build quality."]
+        },
+        { id:"macbook-air-m2", name:"Apple MacBook Air M2", price:119900, category:"Premium", stock:"Available",
+          image:"https://m.media-amazon.com/images/I/71TPda7cwUL._AC_SX679_.jpg",
+          specs:"Apple M2 chip, 8GB RAM, 256GB SSD, 13.6\" Retina, macOS",
+          rating:4.8,
+          reviews:["Silent and fast.","Perfect for students and professionals.","Lightweight and elegant design."]
+        },
+        { id:"hp-victus-15", name:"HP Victus 15", price:109990, category:"Gaming", stock:"Available",
+          image:"https://tse4.mm.bing.net/th/id/OIP.EmGdifJHO7te6Abb5yhRlAHaHa?w=500&h=500&rs=1&pid=ImgDetMain&o=7&rm=3",
+          specs:"AMD Ryzen 7, 16GB RAM, 512GB SSD, RTX 3050, 15.6\" FHD",
+          rating:4.4,
+          reviews:["Good gaming performance.","Decent build quality.","Battery life could be better."]
+        },
+        { id:"lenovo-yoga-slim-7", name:"Lenovo Yoga Slim 7", price:84990, category:"Business", stock:"Available",
+          image:"https://psrefstuff.lenovo.com/syspool/Sys/Image/Yoga/Yoga_Slim_7_Pro_14ARH7/Yoga_Slim_7_Pro_14ARH7_CT1_01.png",
+          specs:"Intel Core i5, 16GB RAM, 512GB SSD, 14\" FHD, Windows 11",
+          rating:4.3,
+          reviews:["Lightweight and fast.","Great for office work.","Good battery life."]
+        },
+        { id:"asus-rog-strix-g16", name:"ASUS ROG Strix G16", price:129900, category:"Gaming", stock:"Available",
+          image:"https://www.dutchiee.tv/wp-content/uploads/2024/05/81GrCeuCzxL._AC_SX569_.jpg",
+          specs:"Intel Core i9, 32GB RAM, 1TB SSD, RTX 3070, 16\" QHD",
+          rating:4.7,
+          reviews:["High-end gaming laptop.","Excellent performance.","RGB keyboard is cool."]
+        },
+        { id:"acer-swift-x", name:"Acer Swift X", price:89990, category:"Home", stock:"Available",
+          image:"https://liliputing.com/wp-content/uploads/2021/04/acer-swift-x_01.jpg",
+          specs:"AMD Ryzen 7, 16GB RAM, 512GB SSD, RTX 3050, 14\" FHD",
+          rating:4.2,
+          reviews:["Good for light gaming and work.","Portable and sleek.","Battery decent."]
+        },
+        { id:"hp-spectre-x360", name:"HP Spectre x360", price:149990, category:"Premium", stock:"Available",
+          image:"https://www.techlandbd.com/image/catalog/HP/hp-spectre-x360-convertible-14-e2027tu-laptop.jpg",
+          specs:"Intel Core i7, 16GB RAM, 1TB SSD, 13.5\" OLED, Windows 11",
+          rating:4.6,
+          reviews:["Beautiful display.","Great premium laptop.","Lightweight."]
+        },
+        { id:"surface-laptop-7", name:"Microsoft Surface Laptop 7", price:129999, category:"Business", stock:"Available",
+          image:"https://5.imimg.com/data5/SELLER/Default/2022/5/SF/RK/UX/2968967/hp-16-b0351tx-omen-gaming-laptop-1000x1000.JPG",
+          specs:"Intel Core Ultra 5, 16GB RAM, 512GB SSD, 13.8\" PixelSense, Windows 11",
+          rating:4.5,
+          reviews:["Excellent screen and keyboard.","Fast and smooth.","Perfect for professionals."]
+        },
+        { id:"dell-inspiron-14", name:"Dell Inspiron 14 Plus", price:79990, category:"Student", stock:"Available",
+          image:"https://m.media-amazon.com/images/I/51FduNEEhjL.jpg",
+          specs:"Intel Core i5, 8GB RAM, 512GB SSD, 14\" FHD, Windows 11",
+          rating:4.1,
+          reviews:["Good for students.","Affordable performance.","Battery okay."]
+        },
+        { id:"lenovo-legion-5", name:"Lenovo Legion 5", price:104990, category:"Gaming", stock:"Available",
+          image:"https://i5.walmartimages.com/asr/741b23fc-873f-40d3-88ee-eb073e5c9f08.bebc8a513d32d7bf24a1acba05ee2ece.jpeg",
+          specs:"AMD Ryzen 7, 16GB RAM, 1TB SSD, RTX 3060, 15.6\" FHD",
+          rating:4.5,
+          reviews:["Great gaming laptop.","Solid performance.","Good thermals."]
+        },
+        { id:"asus-vivobook-s15", name:"ASUS Vivobook S 15", price:74990, category:"Home", stock:"Available",
+          image:"https://tse4.mm.bing.net/th/id/OIP.o4WeHNoSUA7P3KJgKKr_4QHaHa?w=800&h=800&rs=1&pid=ImgDetMain&o=7&rm=3",
+          specs:"Intel Core i5, 8GB RAM, 512GB SSD, 15.6\" FHD, Windows 11",
+          rating:4.2,
+          reviews:["Nice design.","Lightweight.","Good for home and office."]
+        },
+        { id:"msi-prestige-14", name:"MSI Prestige 14", price:119990, category:"Business", stock:"Available",
+          image:"https://laptopmedia.com/wp-content/uploads/2023/12/1-27-e1702654445554.jpg",
+          specs:"Intel Core i7, 16GB RAM, 512GB SSD, 14\" FHD, Windows 11",
+          rating:4.4,
+          reviews:["Business laptop with style.","Good screen quality.","Fast and light."]
+        },
+        { id:"acer-predator-helios-16", name:"Acer Predator Helios 16", price:134990, category:"Gaming", stock:"Available",
+          image:"https://5.imimg.com/data5/SELLER/Default/2021/2/HG/VF/FA/120561579/71egs7rkm6l-sx679--1000x1000.jpg",
+          specs:"Intel Core i9, 32GB RAM, 1TB SSD, RTX 4070, 16\" QHD",
+          rating:4.7,
+          reviews:["Ultimate gaming laptop.","High-end performance.","Cool design."]
+        },
+        { id:"hp-envy-13", name:"HP Envy 13", price:94990, category:"Home", stock:"Available",
+          image:"https://jp.ext.hp.com/content/dam/jp-ext-hp-com/jp/ja/ec/notebooks/personal/envy_13_ba0000/images/move3_full.jpg",
+          specs:"Intel Core i7, 16GB RAM, 512GB SSD, 13.3\" FHD",
+          rating:4.3,
+          reviews:["Slim and portable.","Good performance.","Great battery life."]
+        },
+        { id:"macbook-pro-16", name:"Apple MacBook Pro 16", price:219999, category:"Premium", stock:"Available",
+          image:"https://cdn.pickr.com.au/wp-content/uploads/2023/02/apple-mbp-14-2023-review-10.jpg",
+          specs:"Apple M3 Pro, 16GB RAM, 1TB SSD, 16\" Liquid Retina",
+          rating:4.9,
+          reviews:["Powerful machine.","Excellent display.","Perfect for professionals."]
+        }
+    ];
+
+    $scope.selectLaptop = function(laptop){
+        $scope.selectedLaptop = laptop;
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    };
+});
+</script>
+</head>
+<body ng-controller="LaptopController">
+
+<div class="container">
+  <h2>Laptop Catalog</h2>
+  <div class="subtitle">Discover premium laptops for every need</div>
+
+  <div class="controls">
+      <input type="text" ng-model="searchText" placeholder="Search by name or category">
+      <select ng-model="sortField">
+          <option value="name">Sort by Name</option>
+          <option value="price">Sort by Price</option>
+      </select>
+      <button ng-click="reverseOrder = !reverseOrder">Toggle Order</button>
+  </div>
+
+  <div class="product-grid">
+      <div class="product-card" ng-repeat="laptop in laptops | filter:searchText | orderBy:sortField:reverseOrder" ng-click="selectLaptop(laptop)">
+          <div class="card-img-wrapper">
+              <img ng-src="{{laptop.image}}" alt="{{laptop.name}}">
+              <span class="badge">{{laptop.category}}</span>
+          </div>
+          <h4>{{laptop.name}}</h4>
+          <div class="price">₹{{laptop.price | number}}</div>
+          <div class="stock">{{laptop.stock}}</div>
+      </div>
+  </div>
+
+  <!-- Detail Panel -->
+  <div class="detail-panel" ng-if="selectedLaptop">
+      <img ng-src="{{selectedLaptop.image}}" alt="{{selectedLaptop.name}}">
+      <div class="detail-info">
+          <h3>{{selectedLaptop.name}}</h3>
+          <p><strong>Price:</strong> ₹{{selectedLaptop.price | number}}</p>
+          <p><strong>Category:</strong> {{selectedLaptop.category}}</p>
+          <p><strong>Stock:</strong> {{selectedLaptop.stock}}</p>
+          <p><strong>Specifications:</strong> {{selectedLaptop.specs}}</p>
+          <p class="stars">
+              <span ng-repeat="i in [].constructor(Math.floor(selectedLaptop.rating)) track by $index">★</span>
+              <span ng-if="selectedLaptop.rating%1 >= 0.5">½</span>
+              <span style="color:#ccc">{{selectedLaptop.rating}}/5</span>
+          </p>
+          <button class="buy-btn" ng-disabled="selectedLaptop.stock=='Out of Stock'">Buy Now</button>
+
+          <div class="review-label">Customer Reviews:</div>
+          <div class="review" ng-repeat="review in selectedLaptop.reviews">• {{review}}</div>
+      </div>
+  </div>
+
+</div>
+
+</body>
+</html>
